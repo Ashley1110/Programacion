@@ -8,6 +8,6 @@ package DAO;
  *
  * @author a_d_a_h
  */
-public class ConexiónBDD {
+public class ConexionBDD {
     
 }

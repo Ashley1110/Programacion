@@ -7,40 +7,40 @@ package apretonv1.Clases;
  */
 public class ProductoV1 implements Comparable<ProductoV1> {
     
-    private Integer idProducto;
+    private Integer id_producto;
     private String nombre;
     private String descripcion;
-    private String foto;
-    private Integer stockActual;
-    private Integer stockMin;
-    private double precioVenta;
-    private double precioCompra;
+    private String Foto;
+    private Integer Stock_actual;
+    private Integer Stock_minimo;
+    private double precio_venta;
+    private double precio_compra;
     private CategoriaV1 categoria;
     private MarcaV1 marca;
     
-    public ProductoV1(int idProducto, String nombre, String foto,
-                    int stockActual, int stockMin, String descripcion,
+    public ProductoV1(int id_Producto, String nombre, String foto,
+                    int StockActual, int StockMinimo, String descripcion,
                     double precioVenta, double precioCompra,
                     CategoriaV1 categoria, MarcaV1 marca) {
-        this.idProducto = idProducto;
+        this.id_producto = id_Producto;
         this.nombre = nombre;
-        this.foto = foto;
-        this.stockActual = stockActual;
-        this.stockMin = stockMin;
+        this.Foto = foto;
+        this.Stock_actual = StockActual;
+        this.Stock_minimo = StockMinimo;
         this.descripcion = descripcion;
-        this.precioVenta = precioVenta;
-        this.precioCompra = precioCompra;
+        this.precio_venta = precioVenta;
+        this.precio_compra = precioCompra;
         this.categoria = categoria;
         this.marca = marca;
         
     }
 
-    public Integer getIdProducto() {
-        return idProducto;
+    public Integer getId_producto() {
+        return id_producto;
     }
 
-    public void setIdProducto(Integer idProducto) {
-        this.idProducto = idProducto;
+    public void setId_producto(Integer id_producto) {
+        this.id_producto = id_producto;
     }
 
     public String getNombre() {
@@ -60,43 +60,43 @@ public class ProductoV1 implements Comparable<ProductoV1> {
     }
 
     public String getFoto() {
-        return foto;
+        return Foto;
     }
 
-    public void setFoto(String foto) {
-        this.foto = foto;
+    public void setFoto(String Foto) {
+        this.Foto = Foto;
     }
 
-    public Integer getStockActual() {
-        return stockActual;
+    public Integer getStock_actual() {
+        return Stock_actual;
     }
 
-    public void setStockActual(Integer stockActual) {
-        this.stockActual = stockActual;
+    public void setStock_actual(Integer Stock_actual) {
+        this.Stock_actual = Stock_actual;
     }
 
-    public Integer getStockMin() {
-        return stockMin;
+    public Integer getStock_minimo() {
+        return Stock_minimo;
     }
 
-    public void setStockMin(Integer stockMin) {
-        this.stockMin = stockMin;
+    public void setStock_minimo(Integer Stock_minimo) {
+        this.Stock_minimo = Stock_minimo;
     }
 
-    public double getPrecioVenta() {
-        return precioVenta;
+    public double getPrecio_venta() {
+        return precio_venta;
     }
 
-    public void setPrecioVenta(double precioVenta) {
-        this.precioVenta = precioVenta;
+    public void setPrecio_venta(double precio_venta) {
+        this.precio_venta = precio_venta;
     }
 
-    public double getPrecioCompra() {
-        return precioCompra;
+    public double getPrecio_compra() {
+        return precio_compra;
     }
 
-    public void setPrecioCompra(double precioCompra) {
-        this.precioCompra = precioCompra;
+    public void setPrecio_compra(double precio_compra) {
+        this.precio_compra = precio_compra;
     }
 
     public CategoriaV1 getCategoria() {
@@ -122,12 +122,12 @@ public class ProductoV1 implements Comparable<ProductoV1> {
      */
     @Override
     public int compareTo(ProductoV1 p) {
-        return Integer.compare(this.idProducto, p.getIdProducto());
+        return Integer.compare(this.id_producto, p.getId_producto());
     }
     
     @Override
     public String toString() {
-        return idProducto + " - " + nombre;
+        return id_producto + " - " + nombre;
     }
     
     

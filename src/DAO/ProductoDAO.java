@@ -24,8 +24,8 @@ public class ProductoDAO {
                      + "JOIN categoria c ON p.id_categoria = c.id_categoria "
                      + "JOIN marca m ON p.id_marca = m.id_marca";
         
-        try (Connection con = ConexionBD.getConexion();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConexionBDD.getConexion();
+            PreparedStatement ps = con.prepareStatement(query);
             ResultSet rs = ps.executeQuery()) {
             
             while (rs.next()) {
@@ -42,9 +42,107 @@ public class ProductoDAO {
             lista.add(p);
             }
         } catch (SQLException e) {
-            System.out.println("Error al cargar productos: " + e.getMessage());
+            System.err.println("Error al cargar productos: " + e.getMessage());
         }
         return lista;
     }
     
+    //Operaciones para insertar producto
+    public boolean insertar (ProductoV1 p) {
+        String query = "INSERT INTO producto (nombre, Foto, Stock_actual,"
+                 + "Stock_minimo, descripcion, precio_venta, precio_compra, "
+                 + "id_categoria, id_marca) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        
+        try (Connection con = ConexionBDD.getConexion();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setString(1, p.getNombre());
+            ps.setString(2, p.getFoto());
+            ps.setInt(3, p.getStock_actual());
+            ps.setInt(4, p.getStock_minimo());
+            ps.setString(5, p.getDescripcion());
+            ps.setDouble(6, p.getPrecio_venta());
+            ps.setDouble(7, p.getPrecio_compra());
+            ps.setInt(8, p.getCategoria().getIdCategoria());
+            ps.setInt(9, p.getMarca().getIdMarca());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al insertar productos: " + e.getMessage());
+        }
+        return false;
+    }
+    
+    //Operaciones para actualizar un producto
+    public boolean actualizar (ProductoV1 p) {
+        String query = "UPDATE producto SET nombre = ?, Foto = ?, "
+                 + "Stock_actual = ?, Stock_minimo = ?, descripcion = ?,"
+                 + "precio_venta = ?, precio_compra = ?, id_categoria = ?,"
+                 + "id_marca = ? WHERE id_producto = ?";
+        
+        try (Connection con = ConexionBDD.getConexion();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setString(1, p.getNombre());
+            ps.setString(2, p.getFoto());
+            ps.setInt(3, p.getStock_actual());
+            ps.setInt(4, p.getStock_minimo());
+            ps.setString(5, p.getDescripcion());
+            ps.setDouble(6, p.getPrecio_venta());
+            ps.setDouble(7, p.getPrecio_compra());
+            ps.setInt(8, p.getCategoria().getIdCategoria());
+            ps.setInt(9, p.getMarca().getIdMarca());
+            ps.setInt(10, p.getId_producto());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al actualizar productos: " + e.getMessage());
+        }
+        return false;
+    }
+    
+    //Método para eliminar un producto
+    public boolean eliminar (int id_producto) {
+        String query = "DELETE FROM producto WHERE id_producto = ?";
+         
+        try (Connection con = ConexionBDD.getConexion();
+            PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setInt(1, id_producto);
+            return ps.executeUpdate() > 0;
+         } catch (SQLException e) {
+             System.err.println("Error al eliminar productos: " + e.getMessage());
+             return false;
+         }
+    }
+    
+    //Actualizar stock
+    public boolean actualizarStock(int id_producto, int cantidad) {
+        String query = "UPDATE producto SET Stock_actual = Stock_actual + ? "
+                + "WHERE id_producto = ? AND Stock_actual + ? >= 0";
+        
+        try (Connection con = ConexionBDD.getConexion();
+             PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setInt(1, cantidad);
+            ps.setInt(2, id_producto);
+            ps.setInt(3, cantidad);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al actualizar stock: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    //Aviso de id_producto repetida
+    public boolean existeID(int id_producto) {
+        String query = "SELECT 1 FROM producto WHERE id_producto = ?";
+        
+        try (Connection con = ConexionBDD.getConexion();
+             PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setInt(1, id_producto);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al verificar clave: " + e.getMessage());
+            return false;
+        }
+    }
 }
+
+    

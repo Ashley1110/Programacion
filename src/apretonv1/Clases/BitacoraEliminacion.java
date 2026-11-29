@@ -12,15 +12,18 @@ public class BitacoraEliminacion {
     private Integer idProducto;
     private Integer idUsuario;
     private String nombreProdcuto;
+    private String motivoEliminacion;
     private LocalDate fechaEliminacion;
 
     public BitacoraEliminacion(Integer idBitacora, Integer idProducto, 
-                               Integer idUsuario, String nombreProdcuto,
+                               Integer idUsuario, String nombreProducto,
+                               String motivo_eliminacion, 
                                LocalDate fechaEliminacion) {
         this.idBitacora = idBitacora;
         this.idProducto = idProducto;
         this.idUsuario = idUsuario;
-        this.nombreProdcuto = nombreProdcuto;
+        this.nombreProdcuto = nombreProducto;
+        this.motivoEliminacion = motivo_eliminacion;
         this.fechaEliminacion = fechaEliminacion;
     }
 
@@ -38,6 +41,10 @@ public class BitacoraEliminacion {
 
     public String getNombreProdcuto() {
         return nombreProdcuto;
+    }
+
+    public String getMotivoEliminacion() {
+        return motivoEliminacion;
     }
 
     public LocalDate getFechaEliminacion() {

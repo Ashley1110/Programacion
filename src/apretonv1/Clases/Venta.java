@@ -45,7 +45,7 @@ public class Venta {
     public double calcularUtilidades() {
         double ganancia = 0;
         for (DetalleVenta d: detalles) {
-            ganancia += (d.getPrecio() - d.getProducto().getPrecioCompra()) *
+            ganancia += (d.getPrecio() - d.getProducto().getPrecio_compra()) *
                d.getCantidad();
         }
         utilidades = ganancia;
