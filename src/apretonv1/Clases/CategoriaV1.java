@@ -10,6 +10,11 @@ public class CategoriaV1 {
     private Integer idCategoria;
     private String nombre;
 
+    public CategoriaV1(Integer idCategoria, String nombre) {
+        this.idCategoria = idCategoria;
+        this.nombre = nombre;
+    }
+    
     public Integer getIdCategoria() {
         return idCategoria;
     }
