@@ -1,5 +1,5 @@
 
-package DAO;
+package apretonv1.DAOs;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -19,16 +19,20 @@ public class BitacoraDAO {
         String query = "INSERT INTO bitacora_eliminacion "
                      + "(id_producto, id_usuario, nombre_producto, "
                      + "motivoEliminacion, fecha_eliminacion)"
-                     + "VALUES (?, ?, ?, ?)";
+                     + "VALUES (?, ?, ?, ?, ?)";
         
-        try (Connection con = ConexionBDD.getConexion();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            
             ps.setInt(1, b.getIdProducto());
             ps.setInt(2, b.getIdUsuario());
             ps.setString(3, b.getNombreProducto());
             ps.setString(4, b.getMotivoEliminacion());
             ps.setDate(5, Date.valueOf(b.getFechaEliminacion()));
             return ps.executeUpdate() > 0;
+        }
         } catch (SQLException e) {
             System.err.println("Error al registrar en bitácora: " + e.getMessage());
             return false;
@@ -43,9 +47,12 @@ public class BitacoraDAO {
                      + "FROM bitacora_eliminacion ORDER BY "
                      + "fecha_eliminacion DESC";
         
-        try (Connection con = ConexionBDD.getConexion();
-             PreparedStatement ps = con.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query);
+            ResultSet rs = ps.executeQuery()) {
+            
             while (rs.next()) {
                 lista.add(new BitacoraEliminacion(
                         rs.getInt("id_bitacora"),rs.getInt("id_producto"),
@@ -54,6 +61,7 @@ public class BitacoraDAO {
                         rs.getString("motivoEliminacion"),
                         rs.getDate("fecha_eliminacion").toLocalDate()));
             }
+        }
         } catch (SQLException e) {
             System.err.println("Error al listar bitácora: " + e.getMessage());
         }

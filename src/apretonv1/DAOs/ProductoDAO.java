@@ -1,5 +1,5 @@
 
-package DAO;
+package apretonv1.DAOs;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,25 +14,31 @@ import apretonv1.Clases.ProductoV1;
  * @author a_d_a_h
  */
 public class ProductoDAO {
-    //Lama a los prodcutos con sus atributos
+    //Llama a los prodcutos con sus atributos
     public ArrayList<ProductoV1> listaProductos() {
         ArrayList<ProductoV1> lista = new ArrayList<>();
-        String query = "SELECT p.idproducto, p.nombre, p.Foto, p.descripcion,"
+        String query = "SELECT p.id_producto, p.nombre, p.Foto, p.descripcion,"
                      + "p.precio_compra, p.precio_venta, p.Stock_minimo,"
                      + "p.Stock_actual, c.id_categoria, c.nombre AS categoria,"
                      + "m.id_marca, m.nombre AS marca FROM producto p "
                      + "JOIN categoria c ON p.id_categoria = c.id_categoria "
                      + "JOIN marca m ON p.id_marca = m.id_marca";
         
-        try (Connection con = ConexionBDD.getConexion();
-            PreparedStatement ps = con.prepareStatement(query);
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query);
             ResultSet rs = ps.executeQuery()) {
             
             while (rs.next()) {
-                CategoriaV1 categoria = new CategoriaV1 (rs.getInt("id_categoria"),
+                CategoriaV1 categoria = new CategoriaV1(
+                rs.getInt("id_categoria"),
                 rs.getString("categoria"));
-                MarcaV1 marca = new MarcaV1(rs.getInt("id_marca"),
+                
+                MarcaV1 marca = new MarcaV1(
+                rs.getInt("id_marca"),
                 rs.getString("marca"));
+                
                 ProductoV1 p = new ProductoV1(
                 rs.getInt("id_producto"), rs.getString("nombre"),
                 rs.getString("Foto"), rs.getInt("Stock_actual"),
@@ -41,7 +47,9 @@ public class ProductoDAO {
                 categoria, marca);
             lista.add(p);
             }
-        } catch (SQLException e) {
+        }    
+        
+    } catch (SQLException e) {
             System.err.println("Error al cargar productos: " + e.getMessage());
         }
         return lista;
@@ -53,8 +61,11 @@ public class ProductoDAO {
                  + "Stock_minimo, descripcion, precio_venta, precio_compra, "
                  + "id_categoria, id_marca) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
-        try (Connection con = ConexionBDD.getConexion();
-            PreparedStatement ps = con.prepareStatement(query)) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getFoto());
             ps.setInt(3, p.getStock_actual());
@@ -64,7 +75,8 @@ public class ProductoDAO {
             ps.setDouble(7, p.getPrecio_compra());
             ps.setInt(8, p.getCategoria().getIdCategoria());
             ps.setInt(9, p.getMarca().getIdMarca());
-            return ps.executeUpdate() > 0;
+            return ps.executeUpdate() > 0; }
+        
         } catch (SQLException e) {
             System.err.println("Error al insertar productos: " + e.getMessage());
         }
@@ -78,8 +90,11 @@ public class ProductoDAO {
                  + "precio_venta = ?, precio_compra = ?, id_categoria = ?,"
                  + "id_marca = ? WHERE id_producto = ?";
         
-        try (Connection con = ConexionBDD.getConexion();
-            PreparedStatement ps = con.prepareStatement(query)) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getFoto());
             ps.setInt(3, p.getStock_actual());
@@ -91,6 +106,7 @@ public class ProductoDAO {
             ps.setInt(9, p.getMarca().getIdMarca());
             ps.setInt(10, p.getId_producto());
             return ps.executeUpdate() > 0;
+        }
         } catch (SQLException e) {
             System.err.println("Error al actualizar productos: " + e.getMessage());
         }
@@ -101,11 +117,15 @@ public class ProductoDAO {
     public boolean eliminar (int id_producto) {
         String query = "DELETE FROM producto WHERE id_producto = ?";
          
-        try (Connection con = ConexionBDD.getConexion();
-            PreparedStatement ps = con.prepareStatement(query)) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            
             ps.setInt(1, id_producto);
             return ps.executeUpdate() > 0;
-         } catch (SQLException e) {
+        }
+        } catch (SQLException e) {
              System.err.println("Error al eliminar productos: " + e.getMessage());
              return false;
          }
@@ -116,12 +136,16 @@ public class ProductoDAO {
         String query = "UPDATE producto SET Stock_actual = Stock_actual + ? "
                 + "WHERE id_producto = ? AND Stock_actual + ? >= 0";
         
-        try (Connection con = ConexionBDD.getConexion();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            
             ps.setInt(1, cantidad);
             ps.setInt(2, id_producto);
             ps.setInt(3, cantidad);
             return ps.executeUpdate() > 0;
+        }
         } catch (SQLException e) {
             System.err.println("Error al actualizar stock: " + e.getMessage());
             return false;
@@ -132,12 +156,17 @@ public class ProductoDAO {
     public boolean existeID(int id_producto) {
         String query = "SELECT 1 FROM producto WHERE id_producto = ?";
         
-        try (Connection con = ConexionBDD.getConexion();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        try {
+            Connection con = ConexionBDD.buildConnection();
+        
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            
             ps.setInt(1, id_producto);
+            
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
+        }
         } catch (SQLException e) {
             System.err.println("Error al verificar clave: " + e.getMessage());
             return false;
