@@ -16,7 +16,7 @@ public class BitacoraDAO {
     
     // Registra el producto eliminado
     public boolean registrar(BitacoraEliminacion b) {
-        String query = "INSERT INTO bitacora_eliminacion "
+        String query = "INSERT INTO bitacora "
                      + "(id_producto, id_usuario, nombre_producto, "
                      + "motivoEliminacion, fecha_eliminacion)"
                      + "VALUES (?, ?, ?, ?, ?)";
