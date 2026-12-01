@@ -16,7 +16,7 @@ public class UsuarioDAO {
     public Usuario autenticar(String nombreUsuario, String contrasena)
             throws SQLException {
     
-    String query = "SELECT id:usuario, nombre_usuario, contrasena "
+    String query = "SELECT id_usuario, nombre_usuario, contrasena "
                  + "FROM usuario WHERE nombre_usuario = ?";
     
     Connection con = ConexionBDD.buildConnection();

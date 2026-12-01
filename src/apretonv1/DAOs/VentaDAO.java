@@ -17,15 +17,15 @@ public class VentaDAO {
     
     private static final String DESCONTAR_STOCK
             = "UPDATE producto SET Stock_actual = Stock_actual - ? "
-            + "WHERE id_prodcuto = ? AND Stock_actual >= ?";
+            + "WHERE id_producto = ? AND Stock_actual >= ?";
     
     private static final String INSERTAR_VENTA
-            = "INSERT INTO venta (id_usuario, total_Venta, utilidades)"
-            + "VALUES (?, ?, ?)";
+            = "INSERT INTO venta (id_usuario, total_Venta, "
+            + "Precio VALUES (?, ?, ?)";
     
     private static final String INSERTAR_DETALLE
-            = "INSERT INTO detalle_venta (id_venta, id_prodcuto, Cantidad,"
-            + "utilidades VALUES (?, ?, ?, ?)";
+            = "INSERT INTO detalle_venta (id_venta, id_producto, "
+            + "nombre_producto,Cantidad, Precio VALUES (?, ?, ?, ?, ?)";
     
     //Registra ventas y descuenta del stock     
     public boolean registrarVenta(Venta venta) {
@@ -77,8 +77,9 @@ public class VentaDAO {
            for (DetalleVenta d : venta.getDetalles()) {
                ps.setInt(1, idVenta);
                ps.setInt(2, d.getProducto().getId_producto());
-               ps.setInt(3, d.getCantidad());
-               ps.setDouble(4, d.getPrecio());
+               ps.setString(3, d.getProducto().getNombre());
+               ps.setInt(4, d.getCantidad());
+               ps.setDouble(5, d.getPrecio());
                ps.addBatch();
            }
            ps.executeBatch();

@@ -1,12 +1,13 @@
 package apretonv1.Clases;
 
 /**
- * Detalles de una venta con prodcuto, cantidad y precio.
+ * Detalles de una venta con producto, cantidad y precio.
  * @author a_d_a_h
  */
 public class DetalleVenta {
     
     private ProductoV1 producto;
+    private String nombre;
     private Integer cantidad;
     private double precio; //precioVenta
 
