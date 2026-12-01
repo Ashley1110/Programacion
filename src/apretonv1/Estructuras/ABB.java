@@ -11,8 +11,10 @@ import java.util.Queue;
 import java.util.function.Predicate;
 
 /**
- *
+ * Arbol binario de busqueda generico. El orden lo define el compareTo del
+ * tipo almacenado (ProductoV1 compara por id_producto).
  * @author a_d_a_h
+ * @param <T> tipo del dato, debe ser comparable consigo mismo
  */
 public class ABB <T extends Comparable<T>>{
     private NodoABB <T> raiz;
@@ -32,6 +34,11 @@ public class ABB <T extends Comparable<T>>{
         return raiz == null;
     }
     
+    /**
+     * Inserta un valor. No admite repetidos (según compareTo).
+     *
+     * @param valor dato a insertar
+     */
     public void insertar(T valor) {
         if (valor != null) {
             raiz = insertarRecursivo(raiz, valor);
@@ -52,12 +59,26 @@ public class ABB <T extends Comparable<T>>{
         return nodo;
     }
     
+    /**
+     * Inserta todos los elementos de una lista (por ejemplo la que regresa
+     * ProductoDAO.listaProductos()).
+     *
+     * @param datos lista de elementos
+     */
     public void cargar(List<T> datos) {
         for (T dato : datos) {
             insertar(dato);
         }
     }
     
+    
+     /**
+     * Busca un elemento igual (según compareTo) a la clave dada.
+     * Para ProductoV1 basta una clave con el mismo id_producto.
+     *
+     * @param clave elemento con los datos de comparación
+     * @return el elemento guardado en el árbol o null si no existe
+     */
     public T buscar(T clave) {
         NodoABB<T> actual = raiz;
         while (actual != null) {
@@ -73,7 +94,13 @@ public class ABB <T extends Comparable<T>>{
     public boolean existe(T clave) {
         return buscar(clave) != null;
     }
-    
+    /**
+     * Búsqueda por un criterio que no es la llave (nombre, marca, etc.).
+     * Recorre en inorden, por lo que el resultado queda ordenado por llave.
+     *
+     * @param criterio condición que deben cumplir los elementos
+     * @return lista con los elementos que cumplen
+     */
     public List<T> filtrar(Predicate<T> criterio) {
         List<T> resultado = new ArrayList<>();
         for (T dato : inorden()) {
@@ -109,6 +136,12 @@ public class ABB <T extends Comparable<T>>{
         return nodo;
     }
     
+    /**
+     * Elimina el elemento igual a la clave.
+     *
+     * @param clave elemento con los datos de comparacion
+     * @return true si se elimino, false si no se encontro
+     */
     public boolean eliminar(T clave) {
         if (!existe(clave)) {
             return false;
@@ -119,7 +152,7 @@ public class ABB <T extends Comparable<T>>{
 
     private NodoABB<T> eliminarRecursivo(NodoABB<T> nodo, T clave) {
         if (nodo == null) {
-            return null; // no se encontró
+            return null; // no se encontro
         }
         int cmp = clave.compareTo(nodo.getValor());
         if (cmp < 0) {
@@ -143,6 +176,10 @@ public class ABB <T extends Comparable<T>>{
         return nodo;
     }
     
+    // Las versiones que regresan List sirven para llenar un JTable;
+    // las que imprimen sirven para pruebas en consola.
+
+    /** Ascendente (menor a mayor): izquierda, raiz, derecha. */
     public List<T> inorden() {
         List<T> lista = new ArrayList<>();
         inordenRecursivo(raiz, lista);
@@ -156,7 +193,7 @@ public class ABB <T extends Comparable<T>>{
             inordenRecursivo(nodo.getDerecho(), lista);
         }
     }
-    
+    /** Descendente (mayor a menor): derecha, raiz, izquierda. */
     public List<T> descendente() {
         List<T> lista = new ArrayList<>();
         descendenteRecursivo(raiz, lista);
@@ -171,7 +208,7 @@ public class ABB <T extends Comparable<T>>{
         }
     }
 
-    /** Preorden: raíz, izquierda, derecha. */
+    /** Preorden: raiz, izquierda, derecha. */
     public List<T> preorden() {
         List<T> lista = new ArrayList<>();
         preordenRecursivo(raiz, lista);
@@ -220,6 +257,9 @@ public class ABB <T extends Comparable<T>>{
         return lista;
     }
     
+    /**
+     * @return altura del arbol (vacio = 0, solo raiz = 1)
+     */
     public int altura() {
         return alturaRecursiva(raiz);
     }
@@ -251,7 +291,7 @@ public class ABB <T extends Comparable<T>>{
         }
         imprimirRecursivo(nodo.getIzquierdo(), nivel + 1);
     }
-    
+    /** Vacia el arbol (útil antes de recargarlo desde la BDD). */
     public void vaciar() {
         raiz = null;
     }
