@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import apretonv1.Clases.CategoriaV1;
 import apretonv1.Clases.MarcaV1;
@@ -64,7 +65,8 @@ public class ProductoDAO {
         try {
             Connection con = ConexionBDD.buildConnection();
         
-        try (PreparedStatement ps = con.prepareStatement(query)) {
+        try (PreparedStatement ps = con.prepareStatement(query,
+                                    Statement.RETURN_GENERATED_KEYS)) {
             
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getFoto());
@@ -75,7 +77,19 @@ public class ProductoDAO {
             ps.setDouble(7, p.getPrecio_compra());
             ps.setInt(8, p.getCategoria().getIdCategoria());
             ps.setInt(9, p.getMarca().getIdMarca());
-            return ps.executeUpdate() > 0; }
+            
+            if (ps.executeUpdate() == 0) {
+                return false;
+            }
+            //El ID asignado por la BDD se le agrega al producto para el ABB
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    p.setId_producto(rs.getInt(1));
+                    return true;
+                }
+            }
+            return false;
+        }
         
         } catch (SQLException e) {
             System.err.println("Error al insertar productos: " + e.getMessage());
