@@ -25,10 +25,25 @@ public class Venta {
         this.detalles = new ArrayList<>();
     }
     
+    /* Si un producto ya se habia agregado para vendre y se le suma más (cantidad)
+       el total se vuelve un solo resultado.
+    */
     public void agregarDetalle(DetalleVenta detalle) {
+        for (int i = 0; i < detalles.size(); i++) {
+            DetalleVenta d = detalles.get(i);
+            if (d.getProducto().getId_producto()
+                    .equals(detalle.getProducto().getId_producto())) {
+                detalles.set(i , new DetalleVenta(d.getProducto(),
+                d.getCantidad() + detalle.getCantidad(), d.getPrecio()));
+        calcularTotal();
+        calcularUtilidades();
+        return;
+        }
+    }
         detalles.add(detalle);
         calcularTotal();
         calcularUtilidades();
+        
     }
     
     //Suma totales
@@ -54,6 +69,10 @@ public class Venta {
 
     public Integer getIdVenta() {
         return idVenta;
+    }
+    
+    public void setIdVenta (Integer idVenta) {
+        this.idVenta = idVenta;
     }
 
     public LocalDate getFechaVenta() {
