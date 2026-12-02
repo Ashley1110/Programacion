@@ -4,10 +4,12 @@
  */
 package apretonv1.Vistas;
 
+import javax.swing.JFrame;
+
 /**
- *
+ * Consulta de la bitacora de productos eliminados (solo lectura)
  * @author hilce
  */
-public class Bitacora {
-    
+public class Bitacora extends JFrame{
+     
 }

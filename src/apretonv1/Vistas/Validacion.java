@@ -233,6 +233,6 @@ public class Validacion {
     // Método para verificar si un campo está vacío.
 
     public static boolean estaVacio(String texto) {
-        return texto == null || texto.trim().isEmpty()
+        return texto == null || texto.trim().isEmpty();
     }
 }
