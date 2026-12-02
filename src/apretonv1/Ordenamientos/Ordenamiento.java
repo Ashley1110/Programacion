@@ -15,41 +15,41 @@ import java.util.List;
  */
 public class Ordenamiento {
     
+    /** Criterio: nombre del producto, sin distinguir mayusculas. */
     public static final Comparator<ProductoV1> POR_NOMBRE
             = (a, b) -> a.getNombre().compareToIgnoreCase(b.getNombre());
+     /** Criterio: precio de venta, de menor a mayor. */
     public static final Comparator<ProductoV1> POR_PRECIO_VENTA
             = (a, b) -> Double.compare(a.getPrecio_venta(), b.getPrecio_venta());
-    public static final Comparator<ProductoV1> POR_STOCK
-            = (a, b) -> Integer.compare(a.getStock_actual(), b.getStock_actual());
 
     private Ordenamiento() {
     }
     
-    //
-    public static <T extends Comparable<? super T>> List<T> ordenarMergeSort(List<T> lista) {
-        return new LogaritmicosUtils<T>().mergeSort(lista);
-    }
-
-    public static <T extends Comparable<? super T>> List<T> ordenarHeapSort(List<T> lista) {
-        return new LogaritmicosUtils<T>().heapSort(new ArrayList<>(lista));
-    }
-
-    public static <T extends Comparable<? super T>> List<T> ordenarQuickSort(List<T> lista) {
-        // -1 es porque el máximo es la última posición (tamaño de la lista - 1)
-        return new LogaritmicosUtils<T>().quickSort(new ArrayList<>(lista), 0, lista.size() - 1);
-    }
-    
-    //
-    public static <T extends Comparable<? super T>> List<T> ordenarMergeSort(List<T> lista, Comparator<? super T> criterio) {
-        return new LogaritmicosUtils<T>().mergeSort(lista, criterio);
-    }
-
-    public static <T extends Comparable<? super T>> List<T> ordenarHeapSort(List<T> lista, Comparator<? super T> criterio) {
-        return new LogaritmicosUtils<T>().heapSort(new ArrayList<>(lista), criterio);
-    }
-
-    public static <T extends Comparable<? super T>> List<T> ordenarQuickSort(List<T> lista, Comparator<? super T> criterio) {
-        return new LogaritmicosUtils<T>().quickSort(new ArrayList<>(lista), 0, lista.size() - 1, criterio);
+    /**
+     * Ordena con MergeSort.
+     *
+     * @param <T> tipo de los elementos
+     * @param lista lista a ordenar
+     * @param criterio comparador que define el orden
+     * @return lista nueva ordenada
+     */
+    public static <T extends Comparable<? super T>> List<T> ordenarMergeSort(
+            List<T> lista, Comparator<? super T> criterio) {
+        return new LogaritmicosUtils<T>().mergeSort(lista,criterio);
     }
     
+     /**
+     * Ordena con QuickSort sobre una copia de la lista.
+     *
+     * @param <T> tipo de los elementos
+     * @param lista lista a ordenar
+     * @param criterio comparador que define el orden
+     * @return lista nueva ordenada
+     */    
+    public static <T extends Comparable<? super T>> List<T> ordenarQuickSort(
+            List<T> lista, Comparator<? super T> criterio) {
+        // el maximo es la ultima posicion (tamaño - 1)
+        return new LogaritmicosUtils<T>().quickSort(new ArrayList<>(lista), 0,
+                lista.size() - 1, criterio);
+    }
 }
