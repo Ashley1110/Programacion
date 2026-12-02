@@ -14,7 +14,8 @@ import javax.swing.JOptionPane;
  * @author a_d_a_h
  */
 public class EliminarProducto {
-    private static final int MAX_Motivo =255;
+    private static final int MOTIVO_MAX =255;
+    
     
     /**
      * El metodo pide confirmación y luego el motivo de la eliminación.
@@ -37,9 +38,9 @@ public class EliminarProducto {
             if (motivo == null) {
                 return null;
             }
-            String error = Validacion.validarTexto(motivo, "El motivo",
-                    MAX_Motivo);
-            if (error == null) {
+            String error = Validacion.validarMotivoEliminacion (motivo, 
+             MOTIVO_MAX);
+            if (error == null){
                 return motivo.trim();
             }
             JOptionPane.showMessageDialog(padre, error, "Falta motivo",
