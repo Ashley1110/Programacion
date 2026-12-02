@@ -1,14 +1,478 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package apretonv1.Vistas;
 
+import apretonv1.Clases.CategoriaV1;
+import apretonv1.Clases.MarcaV1;
+import apretonv1.Clases.ProductoV1;
+import apretonv1.Clases.Usuario;
+import apretonv1.DAOs.CatalogoDAO;
+import apretonv1.DAOs.ConexionBDD;
+import apretonv1.DAOs.ProductoDAO;
+import apretonv1.Estructuras.ABB;
+import apretonv1.Ordenamientos.Ordenamiento;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableModel;
+
 /**
- * Ventana para ver y administrar los productos del inventario (pendiente de hacer).
+ * Ventana gráfica del módulo de Inventario de la ferretería.
+ * Permite administrar productos (alta, consulta, edición y baja),
+ * realizar búsquedas mediante un Árbol Binario de Búsqueda (ABB)
+ * y ordenar los registros con QuickSort y MergeSort.
  *
  * @author a_d_a_h
  */
-public class Inventario {
+public class Inventario extends JFrame {
+
+    private Usuario usuarioActual;
+    private ABB<ProductoV1> arbolInventario;
+    private ProductoDAO productoDAO;
+    private CatalogoDAO catalogoDAO;
+    private ProductoV1 productoSeleccionado;
+    private String rutaFotoSeleccionada;
+
+    private DefaultTableModel modeloTabla;
+    private JTable tablaProductos;
+    private JLabel lblOrdenActual;
+
+    private JTextField txtBuscar;
+    private JTextField txtClave;
+    private JTextField txtNombre;
+    private JComboBox<CategoriaV1> cmbCategoria;
+    private JComboBox<MarcaV1> cmbMarca;
+    private JTextField txtDescripcion;
+    private JTextField txtPrecioCompra;
+    private JTextField txtPrecioVenta;
+    private JTextField txtExistencia;
+    private JTextField txtStockMinimo;
+    private JLabel lblFotoPreview;
+
+    /**
+     * Construye la ventana del módulo de Inventario
+     * e inicializa sus datos desde la base de datos.
+     *
+     * @param usuario Usuario con sesión activa que accede al módulo.
+     */
+    public Inventario(Usuario usuario) {
+        if (usuario == null) {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Debe iniciar sesión para acceder al inventario.",
+                    "Sesión no iniciada",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            Login ventanaLogin = new Login();
+            ventanaLogin.setVisible(true);
+            this.dispose();
+            return;
+        }
+
+        this.usuarioActual = usuario;
+        this.productoDAO = new ProductoDAO();
+        this.catalogoDAO = new CatalogoDAO();
+        this.arbolInventario = new ABB<ProductoV1>();
+        this.productoSeleccionado = null;
+        this.rutaFotoSeleccionada = "sin_imagen.png";
+
+        configurarVentana();
+        inicializarComponentes();
+        cargarCatalogos();
+        recargarInventario();
+    }
+
+    /**
+     * Configura las propiedades generales del
+     * JFrame y el cierre seguro de la conexión.
+     */
+    private void configurarVentana() {
+        this.setTitle("Módulo de Inventario - Ferretería El Apretón");
+        this.setSize(1120, 670);
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setLocationRelativeTo(null);
+        this.setResizable(false);
+        this.setLayout(null);
+
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                ConexionBDD.cerrar();
+            }
+        });
+    }
+
+    /**
+     * Crea, posiciona y asigna los eventos a todos 
+     * los componentes visuales de la interfaz.
+     */
+    private void inicializarComponentes() {
+        String nombreUsuario = usuarioActual.getNombreUsuario().toUpperCase();
+        JLabel lblTitulo = new JLabel("Módulo de Inventario - " +
+                nombreUsuario, SwingConstants.CENTER);
+        lblTitulo.setFont(new Font("Dialog", Font.BOLD, 16));
+        lblTitulo.setBounds(310, 15, 450, 30);
+        this.add(lblTitulo);
+
+        JButton btnRegresar = new JButton("Regresar");
+        btnRegresar.setBounds(990, 15, 100, 28);
+        this.add(btnRegresar);
+
+        btnRegresar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                regresarAlMenu();
+            }
+        });
+
+        JLabel lblBuscar = new JLabel("Buscar:");
+        lblBuscar.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblBuscar.setBounds(20, 58, 50, 25);
+        this.add(lblBuscar);
+
+        txtBuscar = new JTextField();
+        txtBuscar.setBounds(70, 58, 165, 25);
+        this.add(txtBuscar);
+
+        JButton btnBuscarClave = new JButton("Buscar por clave");
+        btnBuscarClave.setBounds(245, 58, 140, 26);
+        this.add(btnBuscarClave);
+
+        JButton btnBuscarNombre = new JButton("Buscar por nombre");
+        btnBuscarNombre.setBounds(395, 58, 150, 26);
+        this.add(btnBuscarNombre);
+
+        JButton btnMostrarTodo = new JButton("Mostrar todo (INORDEN)");
+        btnMostrarTodo.setBounds(555, 58, 180, 26);
+        this.add(btnMostrarTodo);
+
+        JButton btnOrdenNombre = new JButton("Ordenar por nombre (QuickSort)");
+        btnOrdenNombre.setBounds(20, 92, 230, 26);
+        this.add(btnOrdenNombre);
+
+        JButton btnOrdenPrecio = new JButton("Ordenar por precio (MergeSort)");
+        btnOrdenPrecio.setBounds(260, 92, 230, 26);
+        this.add(btnOrdenPrecio);
+
+        lblOrdenActual = new JLabel("Orden actual: clave (INORDEN del ABB)");
+        lblOrdenActual.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblOrdenActual.setBounds(500, 92, 260, 25);
+        this.add(lblOrdenActual);
+
+        String[] columnas = {
+            "Clave", "Nombre", "Categoría", "Marca",
+            "Existencia", "Stock Mín.", "P. Compra", "P. Venta"
+        };
+        modeloTabla = new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        tablaProductos = new JTable(modeloTabla);
+        tablaProductos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaProductos.getTableHeader().setReorderingAllowed(false);
+        tablaProductos.setRowHeight(22);
+
+        JScrollPane scrollTabla = new JScrollPane(tablaProductos);
+        scrollTabla.setBounds(20, 128, 735, 440);
+        this.add(scrollTabla);
+
+        JPanel panelDatos = new JPanel();
+        panelDatos.setLayout(null);
+        panelDatos.setBorder(BorderFactory.createTitledBorder
+                ("Datos del producto"));
+        panelDatos.setBounds(770, 55, 320, 513);
+        this.add(panelDatos);
+
+        JLabel lblClave = new JLabel("Clave (9 dígitos):");
+        lblClave.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblClave.setBounds(15, 26, 115, 24);
+        panelDatos.add(lblClave);
+
+        txtClave = new JTextField();
+        txtClave.setBounds(135, 26, 170, 24);
+        panelDatos.add(txtClave);
+
+        JLabel lblNombre = new JLabel("Nombre:");
+        lblNombre.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblNombre.setBounds(15, 56, 115, 24);
+        panelDatos.add(lblNombre);
+
+        txtNombre = new JTextField();
+        txtNombre.setBounds(135, 56, 170, 24);
+        panelDatos.add(txtNombre);
+
+        JLabel lblCategoria = new JLabel("Categoría:");
+        lblCategoria.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblCategoria.setBounds(15, 86, 115, 24);
+        panelDatos.add(lblCategoria);
+
+        cmbCategoria = new JComboBox<CategoriaV1>();
+        cmbCategoria.setBounds(135, 86, 170, 24);
+        panelDatos.add(cmbCategoria);
+
+        JLabel lblMarca = new JLabel("Marca:");
+        lblMarca.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblMarca.setBounds(15, 116, 115, 24);
+        panelDatos.add(lblMarca);
+
+        cmbMarca = new JComboBox<MarcaV1>();
+        cmbMarca.setBounds(135, 116, 170, 24);
+        cmbMarca.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list,
+                    Object value, int index, boolean isSelected,
+                    boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index,
+                        isSelected, cellHasFocus);
+                if (value instanceof MarcaV1) {
+                    setText(((MarcaV1) value).getNombre());
+                }
+                return this;
+            }
+        });
+        panelDatos.add(cmbMarca);
+
+        JLabel lblDescripcion = new JLabel("Descripción:");
+        lblDescripcion.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblDescripcion.setBounds(15, 146, 115, 24);
+        panelDatos.add(lblDescripcion);
+
+        txtDescripcion = new JTextField();
+        txtDescripcion.setBounds(135, 146, 170, 24);
+        panelDatos.add(txtDescripcion);
+
+        JLabel lblPrecioCompra = new JLabel("Precio compra ($):");
+        lblPrecioCompra.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblPrecioCompra.setBounds(15, 176, 115, 24);
+        panelDatos.add(lblPrecioCompra);
+
+        txtPrecioCompra = new JTextField();
+        txtPrecioCompra.setBounds(135, 176, 170, 24);
+        panelDatos.add(txtPrecioCompra);
+
+        JLabel lblPrecioVenta = new JLabel("Precio venta ($):");
+        lblPrecioVenta.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblPrecioVenta.setBounds(15, 206, 115, 24);
+        panelDatos.add(lblPrecioVenta);
+
+        txtPrecioVenta = new JTextField();
+        txtPrecioVenta.setBounds(135, 206, 170, 24);
+        panelDatos.add(txtPrecioVenta);
+
+        JLabel lblExistencia = new JLabel("Existencia:");
+        lblExistencia.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblExistencia.setBounds(15, 236, 115, 24);
+        panelDatos.add(lblExistencia);
+
+        txtExistencia = new JTextField();
+        txtExistencia.setBounds(135, 236, 170, 24);
+        panelDatos.add(txtExistencia);
+
+        JLabel lblStockMin = new JLabel("Stock mínimo:");
+        lblStockMin.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblStockMin.setBounds(15, 266, 115, 24);
+        panelDatos.add(lblStockMin);
+
+        txtStockMinimo = new JTextField();
+        txtStockMinimo.setBounds(135, 266, 170, 24);
+        panelDatos.add(txtStockMinimo);
+
+        lblFotoPreview = new JLabel("Sin foto", SwingConstants.CENTER);
+        lblFotoPreview.setFont(new Font("Dialog", Font.BOLD, 12));
+        lblFotoPreview.setBorder(BorderFactory.createLineBorder
+                (java.awt.Color.GRAY));
+        lblFotoPreview.setBounds(80, 305, 160, 145);
+        panelDatos.add(lblFotoPreview);
+
+        JButton btnSeleccionarFoto = new JButton("Seleccionar foto...");
+        btnSeleccionarFoto.setBounds(90, 462, 140, 28);
+        panelDatos.add(btnSeleccionarFoto);
+
+        JButton btnAgregar = new JButton("Agregar");
+        btnAgregar.setBounds(243, 585, 105, 30);
+        this.add(btnAgregar);
+
+        JButton btnGuardarCambios = new JButton("Guardar cambios");
+        btnGuardarCambios.setBounds(360, 585, 145, 30);
+        this.add(btnGuardarCambios);
+
+        JButton btnEliminar = new JButton("Eliminar");
+        btnEliminar.setBounds(517, 585, 105, 30);
+        this.add(btnEliminar);
+
+        JButton btnLimpiar = new JButton("Limpiar");
+        btnLimpiar.setBounds(634, 585, 105, 30);
+        this.add(btnLimpiar);
+
+        JButton btnVerBitacora = new JButton("Ver bitácora");
+        btnVerBitacora.setBounds(751, 585, 125, 30);
+        this.add(btnVerBitacora);
+
+        tablaProductos.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                cargarProductoSeleccionado();
+            }
+        });
+
+        btnSeleccionarFoto.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seleccionarFoto();
+            }
+        });
+
+        btnBuscarClave.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                buscarPorClave();
+            }
+        });
+
+        btnBuscarNombre.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                buscarPorNombre();
+            }
+        });
+
+        btnMostrarTodo.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                txtBuscar.setText("");
+                llenarTabla(arbolInventario.inorden());
+                lblOrdenActual.setText("Orden actual: clave (INORDEN del ABB)");
+            }
+        });
+
+        btnOrdenNombre.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ordenarPorNombre();
+            }
+        });
+
+        btnOrdenPrecio.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ordenarPorPrecio();
+            }
+        });
+
+        btnAgregar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                agregarProducto();
+            }
+        });
+
+        btnGuardarCambios.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                guardarCambiosProducto();
+            }
+        });
+
+        btnEliminar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                EliminarProducto();
+            }
+        });
+
+        btnLimpiar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                limpiarFormulario();
+            }
+        });
+
+        btnVerBitacora.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Bitacora();
+            }
+        });
+    }
+
+    /**
+     * Carga las categorías y marcas desde la base de datos hacia los JComboBox.
+     */
+    private void cargarCatalogos() {
+        cmbCategoria.removeAllItems();
+        ArrayList<CategoriaV1> categorias = catalogoDAO.listarCategorias();
+        if (categorias != null) {
+            for (int i = 0; i < categorias.size(); i++) {
+                cmbCategoria.addItem(categorias.get(i));
+            }
+        }
+
+        cmbMarca.removeAllItems();
+        ArrayList<MarcaV1> marcas = catalogoDAO.listarMarcas();
+        if (marcas != null) {
+            for (int i = 0; i < marcas.size(); i++) {
+                cmbMarca.addItem(marcas.get(i));
+            }
+        }
+    }
+
+    /**
+     * Consulta los productos en la base de datos, reconstruye
+     * el ABB y muestra el recorrido Inorden.
+     */
+    public void recargarInventario() {
+        arbolInventario.vaciar();
+        ArrayList<ProductoV1> lista = productoDAO.listaProductos();
+        if (lista != null) {
+            arbolInventario.cargar(lista);
+        }
+        llenarTabla(arbolInventario.inorden());
+        lblOrdenActual.setText("Orden actual: clave (INORDEN del ABB)");
+    }
+
+    /**
+     * Llena la tabla gráfica con la lista de productos recibida.
+     *
+     * @param lista Lista de productos a mostrar en la tabla.
+     */
+    public void llenarTabla(List<ProductoV1> lista) {
+        modeloTabla.setRowCount(0);
+        if (lista == null) {
+            return;
+        }
+
+        for (int i = 0; i < lista.size(); i++) {
+            ProductoV1 p = lista.get(i);
+            String nombreCategoria = (p.getCategoria() != null) ?
+                    p.getCategoria().getNombre() : "";
+            String nombreMarca = (p.getMarca() != null) ?
+                    p.getMarca().getNombre() : "";
+
+            Object[] fila = {
+                p.getId_producto(),
+                p.getNombre(),
+                nombreCategoria,
+                nombreMarca,
+                p.getStock_actual(),
+                p.getStock_minimo(),
+                String.format("$%.2f", p.getPrecio_compra()),
+                String.format("$%.2f", p.getPrecio_venta())
+            };
+            modeloTabla.addRow(fila);
+        }
+    }
+
+    /**
+     * 
+     * 
+     */
+    
+    
+    
     
 }
