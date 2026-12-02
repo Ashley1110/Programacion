@@ -5,6 +5,7 @@
 package apretonv1.Vistas;
 
 /**
+ * Ventana para ver y administrar los productos del inventario (pendiente de hacer).
  *
  * @author a_d_a_h
  */

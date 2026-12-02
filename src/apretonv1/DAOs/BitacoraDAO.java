@@ -14,7 +14,12 @@ import apretonv1.Clases.BitacoraEliminacion;
  */
 public class BitacoraDAO {
     
-    // Registra el producto eliminado
+    /**
+     * Guarda en la bitácora un producto eliminado.
+     *
+     * @param b registro con el producto, usuario, motivo y fecha
+     * @return true si se guardó, false si hubo error
+     */
     public boolean registrar(BitacoraEliminacion b) {
         String query = "INSERT INTO bitacora "
                      + "(id_producto, id_usuario, nombre_producto, "
@@ -39,7 +44,11 @@ public class BitacoraDAO {
         }
     }
     
-    // Muestra lista de objetos en la bitácora.
+    /**
+     * Trae todos los registros de la bitácora, del más reciente al más viejo.
+     *
+     * @return lista de eliminaciones (vacía si no hay o si hubo error)
+     */
     public ArrayList<BitacoraEliminacion> listarBitacora() {
         ArrayList<BitacoraEliminacion> lista = new ArrayList<>();
         String query = "SELECT id_bitacora, id_producto, id_usuario, "

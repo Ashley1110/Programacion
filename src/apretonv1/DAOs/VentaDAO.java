@@ -10,24 +10,35 @@ import apretonv1.Clases.DetalleVenta;
 import apretonv1.Clases.Venta;
 
 /**
- * Registro de ventas
+ * Registro de ventas en la BDD. Guarda la venta, sus detalles y descuenta
+ * el stock en una sola transacción.
  * @author a_d_a_h
  */
 public class VentaDAO {
     
+    /** Resta stock solo si alcanza. */
     private static final String DESCONTAR_STOCK
             = "UPDATE producto SET Stock_actual = Stock_actual - ? "
             + "WHERE id_producto = ? AND Stock_actual >= ?";
     
+    /** Inserta la venta. */
     private static final String INSERTAR_VENTA
             = "INSERT INTO venta (id_usuario, total_Venta, "
             + "Precio VALUES (?, ?, ?)";
     
+    /** Inserta un detalle de la venta. */
     private static final String INSERTAR_DETALLE
             = "INSERT INTO detalle_venta (id_venta, id_producto, "
             + "nombre_producto,Cantidad, Precio VALUES (?, ?, ?, ?, ?)";
     
-    //Registra ventas y descuenta del stock     
+    /**
+     * Registra la venta y descuenta el stock. Si un producto no tiene stock
+     * suficiente o algo falla, se deshace todo (rollback). Si sale bien,
+     * también actualiza el ID de la venta y el stock de los objetos en memoria.
+     *
+     * @param venta venta con sus detalles
+     * @return true si se guardó, false si estaba vacía, faltó stock o hubo error
+     */
     public boolean registrarVenta(Venta venta) {
         if (venta == null || venta.getDetalles().isEmpty()) {
             return false;

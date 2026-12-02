@@ -13,6 +13,15 @@ import apretonv1.Clases.Usuario;
  */
 public class UsuarioDAO {
     
+    /**
+     * Revisa usuario y contraseña para iniciar sesión.
+     *
+     * @param nombreUsuario nombre de usuario escrito
+     * @param contrasena contraseña escrita
+     * @return el usuario (sin contraseña) si los datos son correctos, o null
+     *         si no existe o la contraseña no coincide
+     * @throws SQLException si falla la consulta
+     */
     public Usuario autenticar(String nombreUsuario, String contrasena)
             throws SQLException {
     

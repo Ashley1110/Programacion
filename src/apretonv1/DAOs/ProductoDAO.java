@@ -11,11 +11,15 @@ import apretonv1.Clases.CategoriaV1;
 import apretonv1.Clases.MarcaV1;
 import apretonv1.Clases.ProductoV1;
 /**
- * CRUD para la BDD
+ * CRUD de productos en la BDD (listar, insertar, actualizar, eliminar y stock).
  * @author a_d_a_h
  */
 public class ProductoDAO {
-    //Llama a los prodcutos con sus atributos
+    /**
+     * Trae todos los productos con su categoría y marca.
+     *
+     * @return lista de productos (vacía si hubo error)
+     */
     public ArrayList<ProductoV1> listaProductos() {
         ArrayList<ProductoV1> lista = new ArrayList<>();
         String query = "SELECT p.id_producto, p.nombre, p.Foto, p.descripcion,"
@@ -56,7 +60,13 @@ public class ProductoDAO {
         return lista;
     }
     
-    //Operaciones para insertar producto
+    /**
+     * Inserta un producto nuevo. Si sale bien, le pone al objeto el ID que
+     * generó la BDD.
+     *
+     * @param p producto a insertar
+     * @return true si se insertó, false si no
+     */
     public boolean insertar (ProductoV1 p) {
         String query = "INSERT INTO producto (nombre, Foto, Stock_actual,"
                  + "Stock_minimo, descripcion, precio_venta, precio_compra, "
@@ -97,7 +107,12 @@ public class ProductoDAO {
         return false;
     }
     
-    //Operaciones para actualizar un producto
+    /**
+     * Actualiza todos los datos de un producto según su ID.
+     *
+     * @param p producto con los datos nuevos
+     * @return true si se actualizó, false si no
+     */
     public boolean actualizar (ProductoV1 p) {
         String query = "UPDATE producto SET nombre = ?, Foto = ?, "
                  + "Stock_actual = ?, Stock_minimo = ?, descripcion = ?,"
@@ -127,7 +142,12 @@ public class ProductoDAO {
         return false;
     }
     
-    //Método para eliminar un producto
+    /**
+     * Elimina un producto por su ID.
+     *
+     * @param id_producto ID del producto a eliminar
+     * @return true si se eliminó, false si no existía o hubo error
+     */
     public boolean eliminar (int id_producto) {
         String query = "DELETE FROM producto WHERE id_producto = ?";
          
@@ -145,7 +165,14 @@ public class ProductoDAO {
          }
     }
     
-    //Actualizar stock
+    /**
+     * Suma (o resta si es negativo) piezas al stock. No deja que el stock
+     * quede abajo de 0.
+     *
+     * @param id_producto ID del producto
+     * @param cantidad piezas a sumar (negativo para restar)
+     * @return true si se actualizó, false si no alcanzaba el stock o hubo error
+     */
     public boolean actualizarStock(int id_producto, int cantidad) {
         String query = "UPDATE producto SET Stock_actual = Stock_actual + ? "
                 + "WHERE id_producto = ? AND Stock_actual + ? >= 0";
@@ -166,7 +193,12 @@ public class ProductoDAO {
         }
     }
     
-    //Aviso de id_producto repetida
+    /**
+     * Revisa si ya existe un producto con ese ID, para avisar si se repite.
+     *
+     * @param id_producto ID a buscar
+     * @return true si ya existe, false si no
+     */
     public boolean existeID(int id_producto) {
         String query = "SELECT 1 FROM producto WHERE id_producto = ?";
         

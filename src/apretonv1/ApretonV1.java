@@ -5,13 +5,16 @@
 package apretonv1;
 
 /**
+ * Clase principal del sistema de inventario y ventas "El Apretón".
  *
  * @author a_d_a_h
  */
 public class ApretonV1 {
 
     /**
-     * @param args the command line arguments
+     * Punto de entrada del programa.
+     *
+     * @param args argumentos de la línea de comandos (no se usan)
      */
     public static void main(String[] args) {
         // TODO code application logic here

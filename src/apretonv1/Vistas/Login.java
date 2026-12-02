@@ -5,6 +5,7 @@
 package apretonv1.Vistas;
 
 /**
+ * Ventana para iniciar sesión (pendiente de hacer).
  *
  * @author a_d_a_h
  */
