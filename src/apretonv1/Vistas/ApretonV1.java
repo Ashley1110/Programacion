@@ -1,6 +1,6 @@
-package apretonv1;
+package apretonv1.Vistas;
 
-import apretonv1.Vistas.Login;
+
 import javax.swing.SwingUtilities;
 
 /**
