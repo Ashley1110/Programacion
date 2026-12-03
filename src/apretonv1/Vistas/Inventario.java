@@ -1,5 +1,7 @@
 package apretonv1.Vistas;
 
+import apretonv1.Clases.BitacoraEliminacion;
+import apretonv1.DAOs.BitacoraDAO;
 import apretonv1.Clases.CategoriaV1;
 import apretonv1.Clases.MarcaV1;
 import apretonv1.Clases.ProductoV1;
@@ -11,6 +13,7 @@ import apretonv1.Estructuras.ABB;
 import apretonv1.Ordenamientos.Ordenamiento;
 import java.awt.*;
 import java.awt.event.*;
+import java.time.LocalDate;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -468,11 +471,458 @@ public class Inventario extends JFrame {
     }
 
     /**
-     * 
-     * 
+     * Carga los datos del producto seleccionado
+     * en la tabla dentro del formulario derecho.
      */
-    
-    
-    
-    
+    private void cargarProductoSeleccionado() {
+        int fila = tablaProductos.getSelectedRow();
+        if (fila < 0) {
+            return;
+        }
+
+        int clave = Integer.parseInt(modeloTabla.getValueAt(fila, 0)
+                .toString());
+        ProductoV1 claveBusqueda = new ProductoV1
+                (clave, "", "", 0, 0, "", 0.0, 0.0, null, null);
+        ProductoV1 p = arbolInventario.buscar(claveBusqueda);
+
+        if (p != null) {
+            productoSeleccionado = p;
+            txtClave.setText(String.valueOf(p.getId_producto()));
+            txtClave.setEditable(false);
+            txtNombre.setText(p.getNombre());
+            txtDescripcion.setText(p.getDescripcion() != null ?
+                    p.getDescripcion() : "");
+            txtPrecioCompra.setText(String.valueOf(p.getPrecio_compra()));
+            txtPrecioVenta.setText(String.valueOf(p.getPrecio_venta()));
+            txtExistencia.setText(String.valueOf(p.getStock_actual()));
+            txtStockMinimo.setText(String.valueOf(p.getStock_minimo()));
+
+            if (p.getCategoria() != null) {
+                for (int i = 0; i < cmbCategoria.getItemCount(); i++) {
+                    if (cmbCategoria.getItemAt(i).getIdCategoria().equals
+                            (p.getCategoria().getIdCategoria())) {
+                        cmbCategoria.setSelectedIndex(i);
+                        break;
+                    }
+                }
+            }
+
+            if (p.getMarca() != null) {
+                for (int i = 0; i < cmbMarca.getItemCount(); i++) {
+                    if (cmbMarca.getItemAt(i).getIdMarca().equals
+                            (p.getMarca().getIdMarca())) {
+                        cmbMarca.setSelectedIndex(i);
+                        break;
+                    }
+                }
+            }
+
+            rutaFotoSeleccionada = (p.getFoto() != null &&
+                    !p.getFoto().isEmpty()) ? p.getFoto() : "sin_imagen.png";
+            mostrarImagen(rutaFotoSeleccionada);
+        }
+    }
+
+    /**
+     * Busca un producto en el ABB utilizando su clave numérica de 9 dígitos.
+     */
+    private void buscarPorClave() {
+        String texto = txtBuscar.getText().trim();
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this,"Ingrese una clave para buscar.",
+                    "Campo vacío", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            int clave = Integer.parseInt(texto);
+            ProductoV1 claveBusqueda = new ProductoV1(clave, "", "", 0, 0, "",
+                    0.0, 0.0, null, null);
+            ProductoV1 encontrado = arbolInventario.buscar(claveBusqueda);
+
+            if (encontrado != null) {
+                List<ProductoV1> resultado = new ArrayList<ProductoV1>();
+                resultado.add(encontrado);
+                llenarTabla(resultado);
+                lblOrdenActual.setText("Orden actual: búsqueda por clave");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "No se encontró ningún producto con esa clave.",
+                        "Sin resultados", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "La clave debe ser un número entero.",
+                    "Dato inválido", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Busca productos en el ABB cuyo nombre contenga el texto ingresado.
+     */
+    private void buscarPorNombre() {
+        String texto = txtBuscar.getText().trim();
+        if (texto.isEmpty()) {
+            JOptionPane.showMessageDialog(this,"Ingrese un nombre para buscar.",
+                    "Campo vacío", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        List<ProductoV1> todos = arbolInventario.inorden();
+        List<ProductoV1> coincidencias = new ArrayList<ProductoV1>();
+
+        for (int i = 0; i < todos.size(); i++) {
+            ProductoV1 p = todos.get(i);
+            if (p.getNombre().toLowerCase().contains(texto.toLowerCase())) {
+                coincidencias.add(p);
+            }
+        }
+
+        if (coincidencias.size() > 0) {
+            llenarTabla(coincidencias);
+            lblOrdenActual.setText("Orden actual: búsqueda por nombre");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se encontraron coincidencias con ese nombre.",
+                    "Sin resultados", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    /**
+     * Ordena los productos del inventario alfabéticamente con QuickSort.
+     */
+    private void ordenarPorNombre() {
+        List<ProductoV1> listaActual = arbolInventario.inorden();
+        if (listaActual.isEmpty()) {
+            return;
+        }
+        List<ProductoV1> listaOrdenada = Ordenamiento.ordenarQuickSort
+                (listaActual, Ordenamiento.POR_NOMBRE);
+        llenarTabla(listaOrdenada);
+        lblOrdenActual.setText("Orden actual: nombre (QuickSort)");
+    }
+
+    /**
+     * Ordena los productos del inventario de menor a mayor precio con MergeSort
+     */
+    private void ordenarPorPrecio() {
+        List<ProductoV1> listaActual = arbolInventario.inorden();
+        if (listaActual.isEmpty()) {
+            return;
+        }
+        List<ProductoV1> listaOrdenada = Ordenamiento.ordenarMergeSort
+                (listaActual, Ordenamiento.POR_PRECIO_VENTA);
+        llenarTabla(listaOrdenada);
+        lblOrdenActual.setText("Orden actual: precio (MergeSort)");
+    }
+
+    /**
+     * Valida los datos del formulario y registra un
+     * nuevo producto en la base de datos y el ABB.
+     */
+    private void agregarProducto() {
+        if (productoSeleccionado != null) {
+            JOptionPane.showMessageDialog(this,
+                    "Presione Limpiar antes de registrar un producto nuevo.",
+                    "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String claveStr = txtClave.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String descripcion = txtDescripcion.getText().trim();
+        String pCompraStr = txtPrecioCompra.getText().trim();
+        String pVentaStr = txtPrecioVenta.getText().trim();
+        String existenciaStr = txtExistencia.getText().trim();
+        String stockMinStr = txtStockMinimo.getText().trim();
+
+        if (claveStr.isEmpty() || nombre.isEmpty() || pCompraStr.isEmpty()
+                || pVentaStr.isEmpty() || existenciaStr.isEmpty() ||
+                stockMinStr.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Complete todos los campos obligatorios.",
+                    "Campos vacíos", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (claveStr.length() != 9) {
+            JOptionPane.showMessageDialog(this,
+                    "La clave debe tener exactamente 9 dígitos.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (cmbCategoria.getSelectedItem() == null ||
+                cmbMarca.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una categoría y una marca.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            int clave = Integer.parseInt(claveStr);
+            double precioCompra = Double.parseDouble(pCompraStr);
+            double precioVenta = Double.parseDouble(pVentaStr);
+            int existencia = Integer.parseInt(existenciaStr);
+            int stockMinimo = Integer.parseInt(stockMinStr);
+
+            if (clave <= 0 || precioCompra < 0 || precioVenta < 0 || existencia
+                    < 0 || stockMinimo < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "No se permiten valores negativos ni clave cero.",
+                        "Dato inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (productoDAO.existeID(clave)) {
+                JOptionPane.showMessageDialog(this,
+                        "Ya existe un producto registrado con esa clave.",
+                        "Clave duplicada", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+           CategoriaV1 categoria = (CategoriaV1) cmbCategoria.getSelectedItem();
+            MarcaV1 marca = (MarcaV1) cmbMarca.getSelectedItem();
+
+            ProductoV1 nuevoProducto = new ProductoV1(
+                    clave,
+                    nombre,
+                    rutaFotoSeleccionada,
+                    existencia,
+                    stockMinimo,
+                    descripcion,
+                    precioVenta,
+                    precioCompra,
+                    categoria,
+                    marca
+            );
+
+            if (productoDAO.insertar(nuevoProducto)) {
+                recargarInventario();
+                limpiarFormulario();
+                JOptionPane.showMessageDialog(this,
+                        "Producto agregado correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo guardar el producto en la base de datos.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (NumberFormatException ex) {
+           JOptionPane.showMessageDialog(this, "Verifique que la clave, precios"
+                    + " y existencias sean numéricos.", "Dato inválido",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Valida las modificaciones realizadas sobre el producto
+     * seleccionado y las guarda en la base de datos.
+     */
+    private void guardarCambiosProducto() {
+        if (productoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione un producto de la "
+                    + "tabla para editar.", "Sin selección",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String nombre = txtNombre.getText().trim();
+        String descripcion = txtDescripcion.getText().trim();
+        String pCompraStr = txtPrecioCompra.getText().trim();
+        String pVentaStr = txtPrecioVenta.getText().trim();
+        String existenciaStr = txtExistencia.getText().trim();
+        String stockMinStr = txtStockMinimo.getText().trim();
+
+        if (nombre.isEmpty() || pCompraStr.isEmpty() || pVentaStr.isEmpty()
+                || existenciaStr.isEmpty() || stockMinStr.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No deje campos obligatorios vacíos.", "Campos vacíos",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            double precioCompra = Double.parseDouble(pCompraStr);
+            double precioVenta = Double.parseDouble(pVentaStr);
+            int existencia = Integer.parseInt(existenciaStr);
+            int stockMinimo = Integer.parseInt(stockMinStr);
+
+            if (precioCompra < 0 || precioVenta < 0 || existencia < 0 ||
+                    stockMinimo < 0) {
+                JOptionPane.showMessageDialog(this,
+                        "No se permiten valores negativos.",
+                        "Dato inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            CategoriaV1 categoria =(CategoriaV1) cmbCategoria.getSelectedItem();
+            MarcaV1 marca = (MarcaV1) cmbMarca.getSelectedItem();
+
+            ProductoV1 productoActualizado = new ProductoV1(
+                    productoSeleccionado.getId_producto(),
+                    nombre,
+                    rutaFotoSeleccionada,
+                    existencia,
+                    stockMinimo,
+                    descripcion,
+                    precioVenta,
+                    precioCompra,
+                    categoria,
+                    marca
+            );
+
+            if (productoDAO.actualizar(productoActualizado)) {
+                recargarInventario();
+                limpiarFormulario();
+                JOptionPane.showMessageDialog(this,
+                        "Cambios guardados correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Error al actualizar el producto en la base de datos.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,"Verifique que precios y "
+                    + "existencias sean valores numericos validos.",
+                    "Dato invalido", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Abre un selector de archivos para elegir
+     * la imagen ilustrativa del producto.
+     */
+    private void seleccionarFoto() {
+        JFileChooser selector = new JFileChooser();
+        FileNameExtensionFilter filtro = new FileNameExtensionFilter
+                ("Imágenes (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif");
+        selector.setFileFilter(filtro);
+
+        int resultado = selector.showOpenDialog(this);
+        if (resultado == JFileChooser.APPROVE_OPTION) {
+            File archivo = selector.getSelectedFile();
+            rutaFotoSeleccionada = archivo.getAbsolutePath();
+            mostrarImagen(rutaFotoSeleccionada);
+        }
+    }
+
+    /**
+     * Muestra la imagen escalada en el recuadro de vista previa del formulario.
+     * (Con ruta me refiero al flujo del archivo, no ruta de autobus)
+     */
+    private void mostrarImagen(String ruta) {
+        if (ruta == null || ruta.isEmpty() || ruta.equals("sin_imagen.png")) {
+            lblFotoPreview.setIcon(null);
+            lblFotoPreview.setText("Sin foto");
+            return;
+        }
+
+        File archivo = new File(ruta);
+        if (archivo.exists()) {
+            ImageIcon iconoOriginal = new ImageIcon(ruta);
+            Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(
+                    lblFotoPreview.getWidth(),
+                    lblFotoPreview.getHeight(),
+                    Image.SCALE_SMOOTH
+            );
+            lblFotoPreview.setText("");
+            lblFotoPreview.setIcon(new ImageIcon(imagenEscalada));
+        } else {
+            lblFotoPreview.setIcon(null);
+            lblFotoPreview.setText("Sin foto");
+        }
+    }
+
+    /**
+     * Restablece todos los campos del formulario
+     * y deselecciona cualquier fila de la tabla.
+     */
+    public void limpiarFormulario() {
+        productoSeleccionado = null;
+        tablaProductos.clearSelection();
+        txtClave.setText("");
+        txtClave.setEditable(true);
+        txtNombre.setText("");
+        txtDescripcion.setText("");
+        txtPrecioCompra.setText("");
+        txtPrecioVenta.setText("");
+        txtExistencia.setText("");
+        txtStockMinimo.setText("");
+
+        if (cmbCategoria.getItemCount() > 0) {
+            cmbCategoria.setSelectedIndex(0);
+        }
+        if (cmbMarca.getItemCount() > 0) {
+            cmbMarca.setSelectedIndex(0);
+        }
+
+        rutaFotoSeleccionada = "sin_imagen.png";
+        lblFotoPreview.setIcon(null);
+        lblFotoPreview.setText("Sin foto");
+    }
+
+    /**
+     * Solicita confirmación y motivo de eliminación del producto seleccionado,
+     * guarda el registro en bitácora y elimina el producto de la base de datos.
+     */
+    private void EliminarProducto() {
+        if (productoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione un producto de la tabla para eliminar.",
+                    "Sin selección", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String motivo =EliminarProducto.pedirMotivo(this, productoSeleccionado);
+        if (motivo == null) {
+            return;
+        }
+
+        BitacoraEliminacion registro = new BitacoraEliminacion(
+                0,
+                productoSeleccionado.getId_producto(),
+                usuarioActual.getIdUsuario(),
+                productoSeleccionado.getNombre(),
+                motivo,
+                LocalDate.now()
+        );
+
+        BitacoraDAO bitacoraDAO = new BitacoraDAO();
+        if (bitacoraDAO.registrar(registro)) {
+            if (productoDAO.eliminar(productoSeleccionado.getId_producto())) {
+                recargarInventario();
+                limpiarFormulario();
+                JOptionPane.showMessageDialog(this,
+                        "Producto eliminado correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo eliminar el producto de la base de datos.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo registrar el motivo en la bitácora.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Abre la ventana de consulta de la bitácora de productos eliminados.
+     */
+    private void Bitacora() {
+        Bitacora ventanaBitacora = new Bitacora();
+        ventanaBitacora.setVisible(true);
+    }
+
+    /**
+     * Cierra la ventana de inventario y regresa
+     * al menú principal conservando la sesión.
+     */
+    private void regresarAlMenu() {
+        MenuPrincipal menu = new MenuPrincipal(usuarioActual);
+        menu.setVisible(true);
+        this.dispose();
+    }
 }
