@@ -339,7 +339,8 @@ public class Ventas extends JFrame{
                 FORMATO_DINERO.format(d.getPrecio()),
                 FORMATO_DINERO.format(d.getSubtotal())});
         }
-        lblTotal.setText("Total: " + FORMATO_DINERO.format(venta.calcularTotal()));
+        lblTotal.setText("Total: " +
+                FORMATO_DINERO.format(venta.calcularTotal()));
     }
     
      /**
@@ -359,20 +360,8 @@ public class Ventas extends JFrame{
         }
 
         double total = venta.calcularTotal();
-        boolean todoBien = true;
-        for (DetalleVenta d : venta.getDetalles()) {
-            // cantidad negativa = restar existencia
-            boolean descontado = productoDAO.actualizarStock(
-                    d.getProducto().getId_producto(), -d.getCantidad());
-            if (!descontado) {
-                todoBien = false;
-            }
-        }
-        if (todoBien) {
-            avisar("Venta registrada. Total: " + FORMATO_DINERO.format(total));
-        } else {
-            mostrarError("La venta se registró, pero algún producto no se pudo descontar.");
-        }
+        avisar("Venta registrada. Total: " + FORMATO_DINERO.format(total));
+        
         venta = new Venta(usuario);
         cargarArbol(); // el ABB queda con las existencias nuevas
         mostrar(arbol.inorden());

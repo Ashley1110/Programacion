@@ -21,15 +21,15 @@ public class VentaDAO {
             = "UPDATE producto SET Stock_actual = Stock_actual - ? "
             + "WHERE id_producto = ? AND Stock_actual >= ?";
     
-    /** Inserta la venta. */
+  /** Inserta la venta. */
     private static final String INSERTAR_VENTA
-            = "INSERT INTO venta (id_usuario, total_Venta, "
-            + "Precio VALUES (?, ?, ?)";
+            = "INSERT INTO venta (id_usuario, precio, cantidad, total_Venta, "
+            + "utilidades) VALUES (?, ?, ?, ?, ?)";
     
     /** Inserta un detalle de la venta. */
     private static final String INSERTAR_DETALLE
             = "INSERT INTO detalle_venta (id_venta, id_producto, "
-            + "nombre_producto,Cantidad, Precio VALUES (?, ?, ?, ?, ?)";
+            + "nombre_producto, Cantidad, Precio) VALUES (?, ?, ?, ?, ?)";
     
     /**
      * Registra la venta y descuenta el stock. Si un producto no tiene stock
@@ -66,12 +66,18 @@ public class VentaDAO {
         
        //Crear venta y recuperar el nuevo ID de la BDD
         int idVenta;
+        int totalPiezas = 0;
+        for (DetalleVenta d : venta.getDetalles()) {
+            totalPiezas += d.getCantidad();
+        }
             try (PreparedStatement ps = con.prepareStatement(INSERTAR_VENTA,
                                         Statement.RETURN_GENERATED_KEYS)) {
                 
                 ps.setInt(1, venta.getUsuario().getIdUsuario());
-                ps.setDouble(2, venta.calcularTotal());
-                ps.setDouble(3, venta.calcularUtilidades());
+                ps.setString(2, String.valueOf(venta.calcularTotal()));
+                ps.setString(3, String.valueOf(totalPiezas));
+                ps.setDouble(4, venta.calcularTotal());
+                ps.setDouble(5, venta.calcularUtilidades());
                 ps.executeUpdate();
  
                 try (ResultSet rs = ps.getGeneratedKeys()) {
