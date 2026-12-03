@@ -32,7 +32,7 @@ public class Bitacora extends JFrame{
       private static final String[] COLUMNAS = {"Clave", "Producto",
         "Motivo de eliminación", "Fecha", "Usuario"};
       private static final DateTimeFormatter FORMATO
-            = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+            = DateTimeFormatter.ofPattern("dd/MM/yyyy");
           private final Map<Integer, String> nombres = new HashMap<>();
       
       /** Construye la ventana y carga los registros. */

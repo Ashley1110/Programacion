@@ -53,7 +53,7 @@ public class BitacoraDAO {
         ArrayList<BitacoraEliminacion> lista = new ArrayList<>();
         String query = "SELECT id_bitacora, id_producto, id_usuario, "
                      + "nombre_producto, motivoEliminacion, fecha_eliminacion "
-                     + "FROM bitacora_eliminacion ORDER BY "
+                     + "FROM bitacora ORDER BY "
                      + "fecha_eliminacion DESC";
         
         try {
