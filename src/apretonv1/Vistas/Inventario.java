@@ -15,6 +15,9 @@ import java.awt.*;
 import java.awt.event.*;
 import java.time.LocalDate;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
@@ -37,6 +40,8 @@ public class Inventario extends JFrame {
     private CatalogoDAO catalogoDAO;
     private ProductoV1 productoSeleccionado;
     private String rutaFotoSeleccionada;
+    /** Carpeta (dentro del proyecto) donde se guardan las fotos de los productos. */
+    private static final String CARPETA_IMAGENES = "imagenes";
 
     private DefaultTableModel modeloTabla;
     private JTable tablaProductos;
@@ -803,9 +808,40 @@ public class Inventario extends JFrame {
         int resultado = selector.showOpenDialog(this);
         if (resultado == JFileChooser.APPROVE_OPTION) {
             File archivo = selector.getSelectedFile();
-            rutaFotoSeleccionada = archivo.getAbsolutePath();
-            mostrarImagen(rutaFotoSeleccionada);
+            try {
+                // Copia la imagen a la carpeta "imagenes" del proyecto y guarda
+                // solo la ruta relativa, para que funcione en cualquier compu.
+                File carpeta = new File(CARPETA_IMAGENES);
+                if (!carpeta.exists()) {
+                    carpeta.mkdirs();
+                }
+                File destino = new File(carpeta, archivo.getName());
+                if (!destino.getCanonicalPath().equals(archivo.getCanonicalPath())) {
+                    Files.copy(archivo.toPath(), destino.toPath(),
+                            StandardCopyOption.REPLACE_EXISTING);
+                }
+                rutaFotoSeleccionada = CARPETA_IMAGENES + "/" + archivo.getName();
+                mostrarImagen(rutaFotoSeleccionada);
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo copiar la imagen: " + e.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
+    }
+
+    /**
+     * Busca el archivo de la imagen. Si la ruta guardada no existe
+     * (por ejemplo, una ruta absoluta de otra compu), la busca
+     * por su nombre dentro de la carpeta "imagenes".
+     */
+    private File resolverImagen(String ruta) {
+        File archivo = new File(ruta);
+        if (archivo.exists()) {
+            return archivo;
+        }
+        String nombre = new File(ruta.replace('\\', '/')).getName();
+        return new File(CARPETA_IMAGENES, nombre);
     }
 
     /**
@@ -819,9 +855,9 @@ public class Inventario extends JFrame {
             return;
         }
 
-        File archivo = new File(ruta);
+        File archivo = resolverImagen(ruta);
         if (archivo.exists()) {
-            ImageIcon iconoOriginal = new ImageIcon(ruta);
+            ImageIcon iconoOriginal = new ImageIcon(archivo.getPath());
             Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(
                     lblFotoPreview.getWidth(),
                     lblFotoPreview.getHeight(),
